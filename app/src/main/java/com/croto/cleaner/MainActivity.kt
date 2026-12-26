@@ -13,9 +13,9 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.*
-import androidx.activity.ComponentActivity
+import android.provider.Settings
 
-class MainActivity : ComponentActivity() {
+class MainActivity : Activity() {
 
     private val navy = Color.rgb(6, 27, 69)
     private val blue = Color.rgb(0, 92, 210)
@@ -25,7 +25,6 @@ class MainActivity : ComponentActivity() {
 
     private var stage = 0
     private val selectedFiles = mutableListOf<Uri>()
-    private val checks = mutableMapOf<String, CheckBox>()
 
     private lateinit var content: LinearLayout
 
@@ -35,13 +34,13 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun base(title: String): LinearLayout {
-        val outer = LinearLayout(this@MainActivity).apply {
+        val outer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(navy)
             setPadding(dp(20), dp(24), dp(20), dp(18))
         }
 
-        val heading = TextView(this@MainActivity).apply {
+        val heading = TextView(this).apply {
             text = title
             textSize = 25f
             setTextColor(white)
@@ -52,9 +51,9 @@ class MainActivity : ComponentActivity() {
 
         outer.addView(heading)
 
-        val scroll = ScrollView(this@MainActivity)
+        val scroll = ScrollView(this)
 
-        content = LinearLayout(this@MainActivity).apply {
+        content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, 0, 0, dp(12))
         }
@@ -158,7 +157,7 @@ class MainActivity : ComponentActivity() {
         addButton("Abrir ajustes de aplicaciones") {
             try {
                 startActivity(
-                    Intent(android.provider.Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS)
+                    Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS)
                 )
             } catch (_: Exception) {
                 toast("No se pudieron abrir los ajustes.")
@@ -177,13 +176,13 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun appChoice(name: String, description: String) {
-        val row = LinearLayout(this@MainActivity).apply {
+        val row = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(12), dp(8), dp(12), dp(8))
             setBackgroundColor(blue)
         }
 
-        val cb = CheckBox(this@MainActivity).apply {
+        val cb = CheckBox(this).apply {
             text = name
             setTextColor(white)
             textSize = 16f
@@ -193,7 +192,7 @@ class MainActivity : ComponentActivity() {
 
         row.addView(cb)
 
-        val detail = TextView(this@MainActivity).apply {
+        val detail = TextView(this).apply {
             text = description
             setTextColor(pale)
             textSize = 13f
@@ -203,7 +202,7 @@ class MainActivity : ComponentActivity() {
 
         row.addView(detail)
 
-        val explain = TextView(this@MainActivity).apply {
+        val explain = TextView(this).apply {
             text = "⌄ ¿Qué hace esta aplicación?"
             setTextColor(white)
             textSize = 14f
@@ -218,7 +217,6 @@ class MainActivity : ComponentActivity() {
 
         row.addView(explain)
         content.addView(row, marginParams())
-        checks[name] = cb
     }
 
     private fun stageFiles() {
@@ -267,7 +265,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    @Deprecated("Deprecated in Android but kept for broad compatibility")
+    @Deprecated("Deprecated in Android")
     override fun onActivityResult(
         requestCode: Int,
         resultCode: Int,
@@ -317,11 +315,11 @@ class MainActivity : ComponentActivity() {
         addButton("Abrir ajustes de almacenamiento") {
             try {
                 startActivity(
-                    Intent(android.provider.Settings.ACTION_INTERNAL_STORAGE_SETTINGS)
+                    Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS)
                 )
             } catch (_: Exception) {
                 startActivity(
-                    Intent(android.provider.Settings.ACTION_SETTINGS)
+                    Intent(Settings.ACTION_SETTINGS)
                 )
             }
         }
@@ -402,11 +400,11 @@ class MainActivity : ComponentActivity() {
         addButton("Ver uso de batería en Ajustes") {
             try {
                 startActivity(
-                    Intent(android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS)
+                    Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS)
                 )
             } catch (_: Exception) {
                 startActivity(
-                    Intent(android.provider.Settings.ACTION_SETTINGS)
+                    Intent(Settings.ACTION_SETTINGS)
                 )
             }
         }
@@ -458,11 +456,11 @@ class MainActivity : ComponentActivity() {
         addButton("Ver aplicaciones en Ajustes") {
             try {
                 startActivity(
-                    Intent(android.provider.Settings.ACTION_APPLICATION_SETTINGS)
+                    Intent(Settings.ACTION_APPLICATION_SETTINGS)
                 )
             } catch (_: Exception) {
                 startActivity(
-                    Intent(android.provider.Settings.ACTION_SETTINGS)
+                    Intent(Settings.ACTION_SETTINGS)
                 )
             }
         }
@@ -498,7 +496,7 @@ class MainActivity : ComponentActivity() {
         color: Int,
         center: Boolean = false
     ) {
-        val t = TextView(this@MainActivity).apply {
+        val t = TextView(this).apply {
             text = value
             textSize = size.toFloat()
             setTextColor(color)
@@ -514,7 +512,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun addButton(label: String, action: () -> Unit) {
-        val b = Button(this@MainActivity).apply {
+        val b = Button(this).apply {
             text = label
             textSize = 15f
             isAllCaps = false
@@ -532,7 +530,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun addCheck(label: String) {
-        val c = CheckBox(this@MainActivity).apply {
+        val c = CheckBox(this).apply {
             text = label
             setTextColor(white)
 
@@ -553,12 +551,12 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun dp(v: Int): Int {
-        return (v * this@MainActivity.resources.displayMetrics.density).toInt()
+        return (v * resources.displayMetrics.density).toInt()
     }
 
     private fun toast(s: String) {
         Toast.makeText(
-            this@MainActivity,
+            this,
             s,
             Toast.LENGTH_SHORT
         ).show()
